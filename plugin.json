@@ -1,0 +1,18 @@
+{
+  "name": "agy-palace",
+  "displayName": "记忆宫殿 (Memory Palace)",
+  "version": "2.0.0",
+  "description": "Brain-inspired Hippocampus-Neocortex Memory Palace for Antigravity: sub-200μs binary CSR Aho-Corasick + SQLite FTS5 hybrid recall, dendritic facet slicing (>90% token savings, 100% hard-fact retention), typo recovery, 2-hop causal spreading activation, and interactive side-pane visualizer.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "inkwhite",
+    "url": "https://github.com/INK-Q"
+  },
+  "homepage": "https://github.com/INK-Q/agy-palace",
+  "repository": "https://github.com/INK-Q/agy-palace",
+  "suggestedPrompts": [
+    "漫游我的记忆宫殿，查看空间翼殿拓扑与 Token 压缩省流统计",
+    "打开记忆宫殿侧栏可视化星图，测试拼写容错闪回与两节点因果突触寻路",
+    "把本次会话的关键排障结论、精确路径与避坑红线筑入记忆宫殿"
+  ]
+}

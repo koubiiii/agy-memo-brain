@@ -1,0 +1,18 @@
+{
+  "agy-palace-thalamic-gate": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node -e \"var f=require('fs'),p=require('path'),o=require('os'),e=process.env,h='';try{h=o.homedir()}catch(x){}var hit=0;for(var d of['.',e.PLUGIN_ROOT,h?p.join(h,'.gemini','config','plugins','agy-palace'):'',p.join('.agents','plugins','agy-palace')]){if(d){var s=p.resolve(d,'src','fast-hook-gate.cjs');if(f.existsSync(s)){hit=1;process.argv[2]='SessionStart';require(s);break;}}}if(!hit)process.stdout.write('{}\\n')\"",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node -e \"var f=require('fs'),p=require('path'),o=require('os'),e=process.env,h='';try{h=o.homedir()}catch(x){}var hit=0;for(var d of['.',e.PLUGIN_ROOT,h?p.join(h,'.gemini','config','plugins','agy-palace'):'',p.join('.agents','plugins','agy-palace')]){if(d){var s=p.resolve(d,'src','fast-hook-gate.cjs');if(f.existsSync(s)){hit=1;process.argv[2]='PreInvocation';require(s);break;}}}if(!hit)process.stdout.write('{\\\"injectSteps\\\":[],\\\"terminationBehavior\\\":\\\"\\\"}\\n')\"",
+        "timeout": 4
+      }
+    ]
+  }
+}

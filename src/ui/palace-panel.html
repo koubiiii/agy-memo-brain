@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🏛️ 记忆宫殿 v2.0 · Hippocampus-Neocortex</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg-1: var(--color-background-primary, #0f1117);
+  --bg-2: var(--color-background-secondary, #171a23);
+  --bg-3: var(--color-background-tertiary, #212634);
+  --fg-1: var(--color-text-primary, #eef1f8);
+  --fg-2: var(--color-text-secondary, #a2acc0);
+  --fg-3: var(--color-text-tertiary, #707b92);
+  --bd-1: var(--color-border-primary, rgba(140, 155, 190, 0.22));
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --cyan: #06b6d4;
+  font-family: var(--font-sans, "Segoe UI", system-ui, -apple-system, sans-serif);
+  font-size: 13px;
+}
+[data-theme="light"] {
+  --bg-1: var(--color-background-primary, #f8fafc);
+  --bg-2: var(--color-background-secondary, #ffffff);
+  --bg-3: var(--color-background-tertiary, #eef2f7);
+  --fg-1: var(--color-text-primary, #0f172a);
+  --fg-2: var(--color-text-secondary, #475569);
+  --fg-3: var(--color-text-tertiary, #64748b);
+  --bd-1: var(--color-border-primary, rgba(15, 23, 42, 0.13));
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px; background: var(--bg-1); color: var(--fg-1); line-height: 1.5; }
+.top-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 10px 12px; background: var(--bg-2); border: 1px solid var(--bd-1);
+  border-radius: 12px; margin-bottom: 10px;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.v-tag { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: var(--accent); color: #fff; }
+.metrics { display: flex; flex-wrap: wrap; gap: 6px; }
+.metric-pill {
+  padding: 3px 8px; border-radius: 999px; background: var(--bg-3);
+  border: 1px solid var(--bd-1); font-size: 11px; color: var(--fg-2);
+}
+.metric-pill b { color: var(--fg-1); }
+.metric-pill.good b { color: var(--emerald); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.btn {
+  padding: 6px 11px; border-radius: 8px; border: 1px solid var(--bd-1);
+  background: var(--bg-2); cursor: pointer; font-size: 12px; transition: all 0.14s ease;
+}
+.btn:hover { background: var(--bg-3); border-color: var(--accent); }
+.btn.active, .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.sm { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.input {
+  padding: 7px 10px; border-radius: 8px; border: 1px solid var(--bd-1);
+  background: var(--bg-2); outline: none;
+}
+.input:focus { border-color: var(--accent); }
+.wing-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.room-group { margin-bottom: 14px; }
+.room-header {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 600; color: var(--fg-2);
+  padding: 4px 2px; border-bottom: 1px dashed var(--bd-1); margin-bottom: 8px;
+}
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.card {
+  background: var(--bg-2); border: 1px solid var(--bd-1); border-radius: 10px;
+  padding: 10px 12px; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.card-title { font-weight: 600; font-size: 13px; line-height: 1.35; }
+.badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; white-space: nowrap; font-weight: 600; }
+.badge.pinned { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+.badge.critical { background: rgba(244, 63, 94, 0.18); color: var(--rose); }
+.badge.normal { background: var(--accent-soft); color: #818cf8; }
+.badge.guard { background: rgba(244, 63, 94, 0.16); color: var(--rose); }
+.badge.anchor { background: rgba(6, 182, 212, 0.16); color: var(--cyan); }
+.essence-preview {
+  font-size: 12px; color: var(--fg-2); display: -webkit-box;
+  -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cues-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+.cue-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--bg-3); color: var(--fg-2); }
+.card-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: var(--fg-3); padding-top: 4px; border-top: 1px solid var(--bd-1);
+}
+.sav-tag { color: var(--emerald); font-weight: 600; }
+
+.graph-wrap {
+  position: relative; background: var(--bg-2); border: 1px solid var(--bd-1);
+  border-radius: 12px; overflow: hidden; height: 420px;
+}
+canvas#synapseCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+.graph-legend {
+  position: absolute; left: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px;
+  background: rgba(15, 17, 23, 0.78); color: #e2e8f0; padding: 6px 9px;
+  border-radius: 8px; font-size: 11px; pointer-events: none;
+}
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.bar-compare {
+  background: var(--bg-2); border: 1px solid var(--bd-1); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 10px;
+}
+.bar-line { display: grid; grid-template-columns: 122px 1fr 84px; align-items: center; gap: 8px; font-size: 11.5px; margin: 5px 0; }
+.bar-track { height: 9px; background: var(--bg-3); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+.code-box {
+  background: var(--bg-3); border: 1px solid var(--bd-1); border-radius: 8px; padding: 10px;
+  font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; white-space: pre-wrap;
+  overflow-wrap: anywhere; max-height: 260px; overflow-y: auto;
+}
+.facet-item {
+  padding: 7px 9px; border-radius: 7px; background: var(--bg-3);
+  border-left: 3px solid var(--accent); font-size: 11.5px; margin-bottom: 5px;
+}
+.facet-item.guard { border-left-color: var(--rose); }
+.facet-item.anchor { border-left-color: var(--cyan); }
+
+.drawer { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52); display: flex; justify-content: flex-end; z-index: 40; }
+.drawer-panel {
+  width: min(560px, 94vw); height: 100%; background: var(--bg-2);
+  border-left: 1px solid var(--bd-1); padding: 14px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.form-grid {
+  display: grid; gap: 8px; background: var(--bg-2); border: 1px solid var(--bd-1);
+  border-radius: 10px; padding: 12px;
+}
+.form-grid label { display: grid; gap: 4px; font-size: 12px; color: var(--fg-2); }
+.toast { font-size: 12px; color: var(--emerald); min-height: 18px; margin-bottom: 6px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="brand">
+    <span>🏛️ 记忆宫殿</span>
+    <span class="v-tag">v2.0 CSR + Dendritic</span>
+  </div>
+  <div class="metrics" id="metricsBar"></div>
+</div>
+
+<div class="tabs">
+  <button class="btn active" data-tab="atlas">🏛️ 空间漫游</button>
+  <button class="btn" data-tab="graph">🕸️ 突触星图 & 寻路</button>
+  <button class="btn" data-tab="lab">⚡ 容错闪回实验室</button>
+  <button class="btn" data-tab="hippo">🧠 海马体提炼箱</button>
+  <button class="btn" data-tab="encode">✍️ 筑入记忆</button>
+  <div style="margin-left:auto;display:flex;gap:5px">
+    <button class="btn sm" id="btnConsolidate">🧠 睡眠巩固</button>
+    <button class="btn sm" id="btnSyncMnemon">🔄 同步 .mnemon</button>
+  </div>
+</div>
+
+<div class="toast" id="statusToast"></div>
+
+<!-- TAB 1: Spatial Atlas -->
+<section id="tab-atlas">
+  <div class="toolbar">
+    <input class="input" id="atlasFilter" style="flex:1;min-width:160px" placeholder="按关键词、标题、树突棘切片或路径即时过滤...">
+  </div>
+  <div class="wing-pills" id="wingPills"></div>
+  <div id="roomsContainer"></div>
+</section>
+
+<!-- TAB 2: Synaptic Graph + Causal Path Tracer -->
+<section id="tab-graph" hidden>
+  <div class="toolbar">
+    <select class="input" id="traceFrom" style="flex:1"></select>
+    <span style="align-self:center;color:var(--fg-3)">──▶</span>
+    <select class="input" id="traceTo" style="flex:1"></select>
+    <button class="btn primary sm" id="btnTracePath">🔗 追踪因果突触链</button>
+  </div>
+  <div id="traceOutput" class="code-box" style="margin-bottom:8px;max-height:70px" hidden></div>
+  <div class="graph-wrap">
+    <canvas id="synapseCanvas"></canvas>
+    <div class="graph-legend">点击节点触发 1-Hop / 2-Hop 突触扩散脉冲；上方可检索任意两记忆间的最短因果链</div>
+  </div>
+</section>
+
+<!-- TAB 3: Sub-ms Recall & Typo Lab -->
+<section id="tab-lab" hidden>
+  <div class="chip-row" id="sampleQueries"></div>
+  <div class="toolbar">
+    <input class="input" id="labQuery" style="flex:1" placeholder="输入提问（支持拼写误差如 hiberfile、robocpoy、深层脚本名如 backup-dacl-state.ps1）...">
+    <select class="input" id="labMode">
+      <option value="facet">v2 树突棘聚焦 (L1-Facet)</option>
+      <option value="full_l1">v1 整段核心印迹 (Full L1)</option>
+      <option value="L0">L0 仅空间路标</option>
+      <option value="L2">L2 完整原卷</option>
+    </select>
+    <button class="btn primary" id="btnRunRecall">⚡ 闪回测试</button>
+  </div>
+  <div id="labResultBox"></div>
+</section>
+
+<!-- TAB 4: Hippocampal Episodic Distiller -->
+<section id="tab-hippo" hidden>
+  <div class="form-grid" style="margin-bottom:10px">
+    <label>粘贴会话排障记录 / 实测笔记（海马体自动提取可执行路径与命令，并检测与既有桩位的冲突/更新关系）：
+      <textarea class="input" id="hippoInput" rows="4" placeholder="例：本次已解决大型应用缓存占用 C 盘问题，退出后台进程后将 %LOCALAPPDATA%\MyAppCache 用 robocopy 迁移至 D:\AppCache 并建立 mklink /J 目录联接，释放 6.8 GB，切勿在进程运行时直接移动。"></textarea>
+    </label>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn primary" id="btnDistill">🧠 提炼候选记忆并检测冲突</button>
+    </div>
+  </div>
+  <div id="candidatesList"></div>
+</section>
+
+<!-- TAB 5: Encode Locus -->
+<section id="tab-encode" hidden>
+  <form class="form-grid" id="encodeForm">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label>翼殿 (Wing)
+        <select class="input" id="fWing">
+          <option value="system-ops">🖥️ 系统与磁盘殿 (system-ops)</option>
+          <option value="code-architecture">⚙️ 架构与工程殿 (code-architecture)</option>
+          <option value="automation-ops">⚡ 自动化与运维殿 (automation-ops)</option>
+          <option value="domain-prefs">🎨 领域与偏好殿 (domain-prefs)</option>
+          <option value="agy-engineering">🏛️ Antigravity工程殿 (agy-engineering)</option>
+        </select>
+      </label>
+      <label>厅室标识 (Room slug)
+        <input class="input" id="fRoom" value="disk-storage" required>
+      </label>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
+      <label>记忆标题 (Title)
+        <input class="input" id="fTitle" placeholder="例：大型应用缓存目录 Junction 跨盘迁移实测" required>
+      </label>
+      <label>重要度 (Importance)
+        <select class="input" id="fImp">
+          <option value="normal">📘 常规经验 (normal)</option>
+          <option value="critical">🔥 核心记忆 (critical)</option>
+          <option value="pinned">📌 永恒基石 (pinned)</option>
+        </select>
+      </label>
+    </div>
+    <label>检索路标关键词 (Cues，逗号分隔)
+      <input class="input" id="fCues" placeholder="例：c盘清理, mklink, robocopy, 目录联接">
+    </label>
+    <label>L1 核心印迹 (留空则自动提取高密摘要并拆解树突棘微切片)
+      <textarea class="input" id="fEssence" rows="3"></textarea>
+    </label>
+    <label>L2 完整原卷 (Chronicle Markdown，深层路径/脚本自动回填进索引)
+      <textarea class="input" id="fChronicle" rows="5"></textarea>
+    </label>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="submit" class="btn primary">🏛️ 筑入记忆宫殿</button>
+    </div>
+  </form>
+</section>
+
+<!-- Detail Drawer -->
+<div class="drawer" id="detailDrawer" hidden>
+  <div class="drawer-panel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div>
+        <div id="dPath" style="font-size:11px;color:var(--fg-3)"></div>
+        <div id="dTitle" style="font-size:15px;font-weight:700;margin-top:2px"></div>
+      </div>
+      <button class="btn sm" id="btnCloseDrawer">✕ 关闭</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px" id="dActions"></div>
+    <div class="cues-row" id="dCues"></div>
+    <div>
+      <div style="font-size:11.5px;font-weight:600;color:var(--emerald);margin-bottom:4px" id="dFacetsHeader">🌿 树突棘微事实切片 (Dendritic Facets)</div>
+      <div id="dFacets"></div>
+    </div>
+    <div id="dSynapsesWrap">
+      <div style="font-size:11.5px;font-weight:600;color:var(--fg-2);margin-bottom:4px">🕸️ 关联突触 (点击跳转)</div>
+      <div id="dSynapses" style="display:grid;gap:4px"></div>
+    </div>
+    <div>
+      <div style="font-size:11.5px;font-weight:600;color:var(--fg-2);margin-bottom:4px" id="dL2Header">📜 L2 完整原卷 (Chronicle)</div>
+      <div class="code-box" id="dChronicle"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const WING_COLORS = {
+  'system-ops': '#38bdf8',
+  'code-architecture': '#a78bfa',
+  'automation-ops': '#fbbf24',
+  'domain-prefs': '#f472b6',
+  'agy-engineering': '#34d399',
+  'dsh-ecosystem': '#a78bfa',
+  'automation-bili': '#fbbf24',
+  'persona-creative': '#f472b6'
+};
+const SAMPLE_QUERIES = [
+  'mklink 目录联接迁移应用数据步骤',
+  'PowerShell 5.1 中文脚本为什么语法报错',
+  '沙箱环境下怎么无提权查询磁盘剩余空间',
+  '记忆宫殿 v2.0 树突棘切片怎么工作'
+];
+
+let rpcSerial = 0;
+const pendingRpc = new Map();
+let hostCaps = {};
+let snapshot = { stats: {}, wings: [], rooms: [], loci: [], synapses: [], pendingCandidates: [] };
+let activeWing = '';
+let selectedGraphNode = null;
+let highlightedPathIds = new Set();
+
+function rpcRequest(method, params = {}) {
+  const id = ++rpcSerial;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { pendingRpc.delete(id); reject(new Error('RPC 调用超时')); }, 25000);
+    pendingRpc.set(id, { resolve, reject, timer });
+    parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*');
+  });
+}
+
+function applyThemeContext(ctx) {
+  if (!ctx) return;
+  if (ctx.theme) document.documentElement.setAttribute('data-theme', ctx.theme);
+  const vars = ctx.styles?.variables;
+  if (vars && typeof vars === 'object') {
+    for (const [k, v] of Object.entries(vars)) {
+      if (v) document.documentElement.style.setProperty(k, v);
+    }
+  }
+}
+
+window.addEventListener('message', (e) => {
+  if (e.source !== parent) return;
+  const msg = e.data;
+  if (!msg || msg.jsonrpc !== '2.0') return;
+  if (msg.id && pendingRpc.has(msg.id) && ('result' in msg || 'error' in msg)) {
+    const entry = pendingRpc.get(msg.id);
+    clearTimeout(entry.timer);
+    pendingRpc.delete(msg.id);
+    if (msg.error) entry.reject(new Error(msg.error.message || 'RPC Error'));
+    else entry.resolve(msg.result);
+    return;
+  }
+  if (msg.method === 'ui/notifications/host-context-changed') {
+    applyThemeContext(msg.params);
+  } else if (msg.method === 'ui/notifications/tool-result') {
+    const sc = msg.params?.structuredContent;
+    if (sc && sc.loci) {
+      snapshot = sc;
+      renderAll();
+      if (sc.focusId) openLocusDetail(sc.focusId);
+      if (sc.initialQuery) {
+        switchTab('lab');
+        $('labQuery').value = sc.initialQuery;
+        runLabRecall();
+      }
+    }
+  }
+});
+
+async function callServer(name, args = {}) {
+  const res = await rpcRequest('tools/call', { name, arguments: args });
+  if (res?.isError) throw new Error(res.content?.[0]?.text || '调用失败');
+  return res?.structuredContent ?? JSON.parse(res?.content?.[0]?.text || '{}');
+}
+
+function toast(msg, isErr = false) {
+  const el = $('statusToast');
+  el.style.color = isErr ? 'var(--rose)' : 'var(--emerald)';
+  el.textContent = msg;
+}
+
+async function refreshSnapshot() {
+  snapshot = await callServer('ui_snapshot');
+  renderAll();
+}
+
+function renderMetrics() {
+  const s = snapshot.stats || {};
+  $('metricsBar').innerHTML = `
+    <span class="metric-pill">桩位 <b>${s.activeLoci ?? 0}</b></span>
+    <span class="metric-pill">突触 <b>${s.synapses ?? 0}</b></span>
+    <span class="metric-pill">线索词 <b>${s.indexedCues ?? 0}</b></span>
+    <span class="metric-pill good">CSR 二进制缓存 <b>${s.acBinaryCacheReady ? '⚡就绪' : '动态'}</b></span>
+    <span class="metric-pill">海马体待审 <b>${s.pendingEpisodic ?? 0}</b></span>
+  `;
+}
+
+function renderAtlas() {
+  const q = $('atlasFilter').value.trim().toLowerCase();
+  const wings = snapshot.wings || [];
+  const loci = snapshot.loci || [];
+
+  const counts = {};
+  for (const l of loci) counts[l.wing] = (counts[l.wing] || 0) + 1;
+
+  const pills = [`<button class="btn sm ${!activeWing ? 'active' : ''}" data-wing="">全部 (${loci.length})</button>`];
+  for (const w of wings) {
+    if (!counts[w.id]) continue;
+    pills.push(`<button class="btn sm ${activeWing === w.id ? 'active' : ''}" data-wing="${esc(w.id)}">${esc(w.icon)} ${esc(w.label)} (${counts[w.id]})</button>`);
+  }
+  $('wingPills').innerHTML = pills.join('');
+  $('wingPills').querySelectorAll('button').forEach((b) => {
+    b.onclick = () => { activeWing = b.dataset.wing; renderAtlas(); };
+  });
+
+  const filtered = loci.filter((l) => {
+    if (activeWing && l.wing !== activeWing) return false;
+    if (!q) return true;
+    const fText = (l.facets || []).map((f) => f.text).join(' ');
+    return `${l.title} ${l.essence} ${fText} ${l.slug} ${(l.cues || []).join(' ')}`.toLowerCase().includes(q);
+  });
+
+  const byRoom = new Map();
+  for (const l of filtered) {
+    const key = `${l.wingIcon} ${l.wingLabel} › 🚪 ${l.roomLabel}`;
+    if (!byRoom.has(key)) byRoom.set(key, []);
+    byRoom.get(key).push(l);
+  }
+
+  if (byRoom.size === 0) {
+    $('roomsContainer').innerHTML = `<div style="padding:24px;text-align:center;color:var(--fg-3)">没有匹配的记忆桩位</div>`;
+    return;
+  }
+
+  const html = [];
+  for (const [roomTitle, items] of byRoom.entries()) {
+    const cards = items.map((l) => {
+      const fCnt = (l.facets || []).length;
+      const impLabel = l.importance === 'pinned' ? '📌 基石' : l.importance === 'critical' ? '🔥 核心' : '📘 常规';
+      const cuesHtml = (l.cues || []).slice(0, 5).map((c) => `<span class="cue-tag">${esc(c)}</span>`).join('');
+      return `
+        <div class="card" data-locus="${esc(l.id)}">
+          <div class="card-head">
+            <div class="card-title">${esc(l.title)}</div>
+            <span class="badge ${esc(l.importance)}">${impLabel}</span>
+          </div>
+          <div class="essence-preview">${esc(l.essence)}</div>
+          <div class="cues-row">${cuesHtml}</div>
+          <div class="card-foot">
+            <span>🌿 ${fCnt} 个树突棘切片</span>
+            <span class="sav-tag">L1:${l.tokens.l1}t / L2:${l.tokens.l2}t</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+    html.push(`<div class="room-group"><div class="room-header"><span>${esc(roomTitle)}</span><span>${items.length} 桩位</span></div><div class="cards-grid">${cards}</div></div>`);
+  }
+
+  $('roomsContainer').innerHTML = html.join('');
+  $('roomsContainer').querySelectorAll('.card').forEach((c) => {
+    c.onclick = () => openLocusDetail(c.dataset.locus);
+  });
+}
+
+async function openLocusDetail(idOrSlug) {
+  try {
+    const item = await callServer('ui_get_locus', { id: idOrSlug });
+    $('dPath').textContent = `${item.wingIcon} ${item.wingLabel} › ${item.roomLabel} › #${item.slug}`;
+    $('dTitle').textContent = item.title;
+    $('dL2Header').textContent = `📜 L2 完整原卷 (${item.tokens.l2} tokens — 100% 无损层)`;
+    $('dChronicle').textContent = item.chronicle || item.essence;
+    $('dCues').innerHTML = (item.cues || []).map((c) => `<span class="cue-tag">${esc(c)}</span>`).join('');
+
+    const facets = item.facets || [];
+    $('dFacetsHeader').textContent = `🌿 树突棘微事实切片 (${facets.length} 子项 — 按需聚焦投递，红线必带)`;
+    $('dFacets').innerHTML = facets.map((f) => {
+      const cls = f.isGuard ? 'guard' : f.isAnchorIdx ? 'anchor' : '';
+      const tag = f.isGuard ? '<span class="badge guard">🛡️ 安全红线</span> ' : f.isAnchorIdx ? '<span class="badge anchor">⚓ L2深层回填锚点</span> ' : '';
+      return `<div class="facet-item ${cls}">${tag}${esc(f.text)} <span style="color:var(--fg-3)">(${f.tokens}t)</span></div>`;
+    }).join('');
+
+    const actions = [
+      `<button class="btn sm" id="actCopySlug">📋 复制 #${esc(item.slug)}</button>`,
+      `<button class="btn sm" id="actPin">${item.importance === 'pinned' ? '⭐ 取消置顶' : '📌 设为基石'}</button>`
+    ];
+    if (hostCaps?.updateModelContext) {
+      actions.unshift(`<button class="btn sm primary" id="actAttach">📎 附加到下一条消息</button>`);
+    }
+    $('dActions').innerHTML = actions.join('');
+    $('actCopySlug').onclick = async () => { try { await navigator.clipboard.writeText(item.slug); toast(`已复制: ${item.slug}`); } catch {} };
+    $('actPin').onclick = async () => {
+      const nextImp = item.importance === 'pinned' ? 'critical' : 'pinned';
+      await callServer('ui_evolve', { action: 'set_importance', id: item.id, importance: nextImp });
+      await refreshSnapshot();
+      await openLocusDetail(item.id);
+    };
+    const attachBtn = $('actAttach');
+    if (attachBtn) {
+      attachBtn.onclick = async () => {
+        await rpcRequest('ui/update-model-context', {
+          content: [{
+            type: 'text',
+            text: `[记忆宫殿 #${item.slug}] 【${item.title}】\n${item.essence}`,
+            _meta: { 'com.google.antigravity/ui': { label: `🏛️ ${item.title}` } }
+          }]
+        });
+        toast(`已挂载「${item.title}」到下一条消息！`);
+      };
+    }
+
+    const syns = item.synapses || [];
+    $('dSynapsesWrap').hidden = syns.length === 0;
+    $('dSynapses').innerHTML = syns.map((s) => `
+      <button class="btn sm" style="text-align:left;justify-content:space-between;display:flex" data-peer="${esc(s.peer_id)}">
+        <span>↳ <b>[${esc(s.relation)}]</b> ${esc(s.peer_title)}</span>
+        <span style="color:var(--fg-3)">w=${Number(s.weight).toFixed(2)}</span>
+      </button>
+    `).join('');
+    $('dSynapses').querySelectorAll('button').forEach((b) => { b.onclick = () => openLocusDetail(b.dataset.peer); });
+    $('detailDrawer').hidden = false;
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+$('btnCloseDrawer').onclick = () => { $('detailDrawer').hidden = true; };
+$('detailDrawer').onclick = (e) => { if (e.target === $('detailDrawer')) $('detailDrawer').hidden = true; };
+
+/* Synaptic Graph + Path Tracer */
+let graphNodes = [], graphEdges = [], animId = null;
+
+function populateTraceSelectors() {
+  const opts = (snapshot.loci || []).map((l) => `<option value="${esc(l.id)}">${esc(l.title)}</option>`).join('');
+  $('traceFrom').innerHTML = opts;
+  $('traceTo').innerHTML = opts;
+  if (snapshot.loci?.length > 3) $('traceTo').selectedIndex = 3;
+}
+
+$('btnTracePath').onclick = async () => {
+  const fromId = $('traceFrom').value;
+  const toId = $('traceTo').value;
+  if (!fromId || !toId) return;
+  const res = await callServer('ui_trace_path', { fromId, toId });
+  $('traceOutput').hidden = false;
+  if (res.found) {
+    $('traceOutput').textContent = `🔗 ${res.hops} 跳连通路径: ${res.formatted}`;
+    highlightedPathIds = new Set((res.nodes || []).map((n) => n.id));
+  } else {
+    $('traceOutput').textContent = '两桩位在 5 跳之内暂无突触路径连接';
+    highlightedPathIds.clear();
+  }
+};
+
+function initGraph() {
+  populateTraceSelectors();
+  const canvas = $('synapseCanvas');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = Math.max(320, rect.width || 560);
+  const H = Math.max(320, rect.height || 420);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const loci = snapshot.loci || [];
+  const wingList = Array.from(new Set(loci.map((l) => l.wing)));
+  graphNodes = loci.map((l, idx) => {
+    const wIdx = Math.max(0, wingList.indexOf(l.wing));
+    const angle = (wIdx / Math.max(1, wingList.length)) * Math.PI * 2 + (idx % 5) * 0.24;
+    const r = 95 + (idx % 3) * 32;
+    return {
+      id: l.id, title: l.title.slice(0, 13), wing: l.wing, importance: l.importance,
+      x: W / 2 + Math.cos(angle) * r, y: H / 2 + Math.sin(angle) * r, vx: 0, vy: 0,
+      radius: l.importance === 'pinned' ? 10 : l.importance === 'critical' ? 8 : 6.5
+    };
+  });
+
+  const nodeMap = new Map(graphNodes.map((n) => [n.id, n]));
+  graphEdges = (snapshot.synapses || [])
+    .map((s) => ({ source: nodeMap.get(s.src_id), target: nodeMap.get(s.dst_id), relation: s.relation, weight: s.weight }))
+    .filter((e) => e.source && e.target);
+
+  let dragging = null;
+  const pickNode = (mx, my) => graphNodes.find((n) => Math.hypot(n.x - mx, n.y - my) <= n.radius + 7);
+  canvas.onmousedown = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const n = pickNode(e.clientX - r.left, e.clientY - r.top);
+    if (n) { dragging = n; selectedGraphNode = n.id; highlightedPathIds.clear(); }
+  };
+  canvas.onmousemove = (e) => {
+    if (!dragging) return;
+    const r = canvas.getBoundingClientRect();
+    dragging.x = e.clientX - r.left; dragging.y = e.clientY - r.top;
+    dragging.vx = 0; dragging.vy = 0;
+  };
+  canvas.onmouseup = () => { if (dragging) { const c = dragging; dragging = null; openLocusDetail(c.id); } };
+
+  let ticks = 0;
+  if (animId) cancelAnimationFrame(animId);
+  function step() {
+    ticks++;
+    if (ticks < 230) {
+      for (let i = 0; i < graphNodes.length; i++) {
+        for (let j = i + 1; j < graphNodes.length; j++) {
+          const a = graphNodes[i], b = graphNodes[j];
+          const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 1;
+          const rep = 1350 / (dist * dist);
+          a.vx -= (dx / dist) * rep; a.vy -= (dy / dist) * rep;
+          b.vx += (dx / dist) * rep; b.vy += (dy / dist) * rep;
+        }
+      }
+      for (const ed of graphEdges) {
+        const dx = ed.target.x - ed.source.x, dy = ed.target.y - ed.source.y, dist = Math.hypot(dx, dy) || 1;
+        const force = (dist - 88) * 0.018 * ed.weight;
+        ed.source.vx += (dx / dist) * force; ed.source.vy += (dy / dist) * force;
+        ed.target.vx -= (dx / dist) * force; ed.target.vy -= (dy / dist) * force;
+      }
+      for (const n of graphNodes) {
+        if (n === dragging) continue;
+        n.vx = (n.vx + (W / 2 - n.x) * 0.004) * 0.82;
+        n.vy = (n.vy + (H / 2 - n.y) * 0.004) * 0.82;
+        n.x = Math.max(28, Math.min(W - 28, n.x + n.vx));
+        n.y = Math.max(24, Math.min(H - 24, n.y + n.vy));
+      }
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    const hop1 = new Set(), hop2 = new Set();
+    if (selectedGraphNode) {
+      for (const ed of graphEdges) {
+        if (ed.source.id === selectedGraphNode) hop1.add(ed.target.id);
+        if (ed.target.id === selectedGraphNode) hop1.add(ed.source.id);
+      }
+      for (const ed of graphEdges) {
+        if (hop1.has(ed.source.id) && ed.target.id !== selectedGraphNode && !hop1.has(ed.target.id)) hop2.add(ed.target.id);
+        if (hop1.has(ed.target.id) && ed.source.id !== selectedGraphNode && !hop1.has(ed.source.id)) hop2.add(ed.source.id);
+      }
+    }
+
+    for (const ed of graphEdges) {
+      const inPath = highlightedPathIds.has(ed.source.id) && highlightedPathIds.has(ed.target.id);
+      const hot1 = selectedGraphNode && (ed.source.id === selectedGraphNode || ed.target.id === selectedGraphNode);
+      const hot2 = !hot1 && (hop1.has(ed.source.id) || hop1.has(ed.target.id));
+      ctx.beginPath();
+      ctx.moveTo(ed.source.x, ed.source.y);
+      ctx.lineTo(ed.target.x, ed.target.y);
+      ctx.strokeStyle = inPath ? '#10b981' : hot1 ? '#818cf8' : hot2 ? 'rgba(56, 189, 248, 0.45)' : 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = inPath ? 3 : hot1 ? 2.2 : 1.1;
+      ctx.stroke();
+    }
+
+    for (const n of graphNodes) {
+      const color = WING_COLORS[n.wing] || '#6366f1';
+      const isSel = n.id === selectedGraphNode || highlightedPathIds.has(n.id);
+      const isH1 = hop1.has(n.id), isH2 = hop2.has(n.id);
+      if (isSel || isH1 || isH2) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.radius + (isSel ? 6.5 : isH1 ? 4.5 : 3), 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? 'rgba(16, 185, 129, 0.34)' : isH1 ? 'rgba(99, 102, 241, 0.28)' : 'rgba(56, 189, 248, 0.16)';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = n.importance === 'pinned' ? 2 : 1;
+      ctx.stroke();
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.fillStyle = getComputedStyle(document.body).color;
+      ctx.textAlign = 'center';
+      ctx.fillText(n.title, n.x, n.y + n.radius + 13);
+    }
+    animId = requestAnimationFrame(step);
+  }
+  step();
+}
+
+/* Lab Profiler */
+function initLab() {
+  $('sampleQueries').innerHTML = SAMPLE_QUERIES.map((q) => `<button class="btn sm" data-q="${esc(q.replace(/\s*\([^)]*\)$/, ''))}">${esc(q)}</button>`).join('');
+  $('sampleQueries').querySelectorAll('button').forEach((b) => {
+    b.onclick = () => { $('labQuery').value = b.dataset.q; runLabRecall(); };
+  });
+}
+
+async function runLabRecall() {
+  const q = $('labQuery').value.trim();
+  if (!q) return;
+  const mode = $('labMode').value;
+  const depth = mode === 'facet' ? 'auto' : mode === 'full_l1' ? 'L1' : mode;
+  const focused = mode === 'facet';
+
+  try {
+    const res = await callServer('ui_recall_profile', { query: q, depth, focused, tokenBudget: mode === 'facet' ? 240 : 480 });
+    const fullTok = Math.max(1, res.corpusTotalL2Tokens || 1);
+    const l2HitTok = res.rawL2EquivalentTokens || res.tokensUsed;
+    const palaceTok = res.tokensUsed;
+    const l2Pct = Math.min(100, Math.round((l2HitTok / fullTok) * 100));
+    const palPct = Math.max(2, Math.min(100, Math.round((palaceTok / fullTok) * 100)));
+
+    const hitsHtml = (res.hits || []).map((h) => {
+      const fz = h.fuzzyCorrections?.length ? ` · <b style="color:var(--amber)">拼写纠错: ${esc(h.fuzzyCorrections.join(', '))}</b>` : '';
+      const hopLabel = h.via === 'synapse' ? `↳ [${h.hop}跳突触 ${esc(h.spreadFrom?.chainRelation || '')}] ` : '🎯 ';
+      return `
+        <div class="card" onclick="window.__openLocus('${esc(h.id)}')" style="margin-bottom:6px">
+          <div class="card-head">
+            <div class="card-title">${hopLabel}${esc(h.title)} <span style="color:var(--fg-3);font-weight:400">[${h.chosenDepth} · ${h.tokens.used}t]</span></div>
+            <span class="badge ${h.via === 'synapse' ? 'normal' : 'pinned'}">score=${h.score}</span>
+          </div>
+          <div style="font-size:11px;color:var(--fg-3)">
+            CSR线索=${h.breakdown.cue} · BM25=${h.breakdown.bm25} · 突触=${h.breakdown.spread}${fz}
+          </div>
+          <div class="essence-preview">${esc(h.essence)}</div>
+        </div>
+      `;
+    }).join('');
+
+    $('labResultBox').innerHTML = `
+      <div class="bar-compare">
+        <div style="display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px">
+          <span>⚡ CSR+FTS5 检索延迟: <b style="color:var(--emerald)">${res.elapsedMs} ms</b></span>
+          <span style="color:var(--emerald)">相比全量注入省 <b>${res.savingsVsFullCorpusPct}%</b> Token</span>
+        </div>
+        <div class="bar-line"><span>传统全量注入</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--rose)"></div></div><b>${fullTok} tok</b></div>
+        <div class="bar-line"><span>命中原卷 L2</span><div class="bar-track"><div class="bar-fill" style="width:${l2Pct}%;background:var(--amber)"></div></div><b>${l2HitTok} tok</b></div>
+        <div class="bar-line"><span>v2.0 树突棘闪回</span><div class="bar-track"><div class="bar-fill" style="width:${palPct}%;background:var(--emerald)"></div></div><b style="color:var(--emerald)">${palaceTok} tok</b></div>
+      </div>
+      <div style="margin-bottom:10px">${hitsHtml || '<div style="color:var(--fg-3)">丘脑门控已拦截无关噪音 (0 Token 消耗)</div>'}</div>
+      <div class="code-box">${esc(res.formatted || '(0 tokens injected)')}</div>
+    `;
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+window.__openLocus = openLocusDetail;
+
+/* Hippocampal Episodic Inbox */
+function renderCandidates() {
+  const list = snapshot.pendingCandidates || [];
+  if (list.length === 0) {
+    $('candidatesList').innerHTML = `<div style="padding:16px;text-align:center;color:var(--fg-3)">当前无待审核的海马体候选记忆（可在上方粘贴排障笔记自动提炼）</div>`;
+    return;
+  }
+  $('candidatesList').innerHTML = list.map((c) => `
+    <div class="card" style="margin-bottom:8px;cursor:default">
+      <div class="card-head">
+        <div class="card-title">🧠 ${esc(c.title)} <span style="color:var(--fg-3);font-weight:400">[${esc(c.suggested_wing)}/${esc(c.suggested_room)}]</span></div>
+        <div style="display:flex;gap:5px">
+          <button class="btn sm primary" data-prom="${esc(c.id)}">✓ 转正入宫</button>
+          <button class="btn sm" data-dism="${esc(c.id)}">✕ 忽略</button>
+        </div>
+      </div>
+      ${c.conflict_reason ? `<div style="font-size:11px;color:var(--amber)">⚠️ ${esc(c.conflict_reason)}</div>` : ''}
+      <div class="essence-preview">${esc(c.essence)}</div>
+    </div>
+  `).join('');
+
+  $('candidatesList').querySelectorAll('[data-prom]').forEach((b) => {
+    b.onclick = async () => {
+      await callServer('ui_evolve', { action: 'promote_candidate', id: b.dataset.prom });
+      toast('✅ 候选记忆已转正并编入新皮层宫殿！');
+      await refreshSnapshot();
+    };
+  });
+  $('candidatesList').querySelectorAll('[data-dism]').forEach((b) => {
+    b.onclick = async () => {
+      await callServer('ui_evolve', { action: 'dismiss_candidate', id: b.dataset.dism });
+      await refreshSnapshot();
+    };
+  });
+}
+
+$('btnDistill').onclick = async () => {
+  const rawText = $('hippoInput').value.trim();
+  if (!rawText) return;
+  const r = await callServer('ui_distill', { rawText, autoPromote: false });
+  toast(`🧠 已从文本中提炼 ${r.stagedCount} 条高价值技术记忆候选`);
+  $('hippoInput').value = '';
+  await refreshSnapshot();
+};
+
+$('btnRunRecall').onclick = runLabRecall;
+$('labQuery').onkeydown = (e) => { if (e.key === 'Enter') runLabRecall(); };
+$('atlasFilter').oninput = renderAtlas;
+
+$('btnConsolidate').onclick = async () => {
+  const r = await callServer('ui_evolve', { action: 'consolidate' });
+  toast(`🧠 睡眠巩固完成：重建二进制 CSR 自动机，新织 ${r.autoSynapsesWired} 条突触`);
+  await refreshSnapshot();
+};
+
+$('btnSyncMnemon').onclick = async () => {
+  const r = await callServer('ui_evolve', { action: 'sync_mnemon', force: true });
+  toast(`🔄 已同步 ~/.mnemon：${r.stats.activeLoci} 桩位 / ${r.stats.synapses} 突触`);
+  await refreshSnapshot();
+};
+
+$('encodeForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const cues = $('fCues').value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+    const res = await callServer('ui_save_locus', {
+      wing: $('fWing').value, room: $('fRoom').value.trim(), title: $('fTitle').value.trim(),
+      importance: $('fImp').value, cues,
+      essence: $('fEssence').value.trim() || undefined,
+      chronicle: $('fChronicle').value.trim() || $('fEssence').value.trim()
+    });
+    toast(`✅ 已筑入 [${res.stored.id}] (${res.stored.facetCount} 树突棘切片, 硬事实覆盖 ${Math.round(res.stored.factRetentionL1 * 100)}%)`);
+    $('encodeForm').reset();
+    $('fRoom').value = 'disk-storage';
+    await refreshSnapshot();
+    switchTab('atlas');
+  } catch (err) {
+    toast(err.message, true);
+  }
+};
+
+function switchTab(tab) {
+  document.querySelectorAll('.tabs .btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  for (const name of ['atlas', 'graph', 'lab', 'hippo', 'encode']) $(`tab-${name}`).hidden = name !== tab;
+  if (tab === 'graph') initGraph();
+  if (tab === 'hippo') renderCandidates();
+}
+document.querySelectorAll('.tabs .btn[data-tab]').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+
+function renderAll() { renderMetrics(); renderAtlas(); renderCandidates(); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+(async () => {
+  initLab();
+  try {
+    const initRes = await rpcRequest('ui/initialize', {
+      appInfo: { name: 'agy-palace', version: '2.0.0' }, appCapabilities: {}, protocolVersion: '2026-01-26'
+    });
+    hostCaps = initRes?.hostCapabilities || {};
+    applyThemeContext(initRes?.hostContext);
+    parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} }, '*');
+    await refreshSnapshot();
+    $('labQuery').value = SAMPLE_QUERIES[0];
+    await runLabRecall();
+  } catch (err) {
+    toast(`初始化提示: ${err.message}`, true);
+  }
+})();
+</script>
+</body>
+</html>

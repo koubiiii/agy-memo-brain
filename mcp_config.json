@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "palace": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/src/mcp-server.mjs"
+      ],
+      "tools": {
+        "palace_recall": {
+          "eager": true
+        },
+        "palace_store": {
+          "eager": true
+        },
+        "palace_navigate": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

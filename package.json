@@ -1,0 +1,53 @@
+{
+  "name": "agy-palace",
+  "version": "2.0.0",
+  "description": "Brain-inspired Hippocampus-Neocortex Spatial Memory Palace plugin for Google Antigravity (Windows / macOS / Linux, zero external dependencies, Node >= 22.5 native node:sqlite).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "bin": {
+    "agy-palace": "./scripts/install.mjs",
+    "agy-palace-cli": "./src/palace-cli.mjs",
+    "agy-palace-mcp": "./src/mcp-server.mjs"
+  },
+  "files": [
+    "plugin.json",
+    "mcp_config.json",
+    "hooks.json",
+    "install.bat",
+    "uninstall.bat",
+    "install.ps1",
+    "assets/",
+    "rules/",
+    "skills/",
+    "src/",
+    "scripts/",
+    "bench/",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "install-plugin": "node ./scripts/install.mjs install",
+    "uninstall-plugin": "node ./scripts/install.mjs uninstall",
+    "doctor": "node ./scripts/install.mjs doctor",
+    "test": "node ./bench/test-suite.mjs",
+    "bench": "node ./bench/benchmark.mjs",
+    "cli": "node ./src/palace-cli.mjs"
+  },
+  "keywords": [
+    "antigravity",
+    "memory-palace",
+    "mcp",
+    "mcp-app",
+    "sqlite",
+    "fts5",
+    "aho-corasick",
+    "token-optimization",
+    "windows"
+  ],
+  "author": "inkwhite (https://github.com/INK-Q)",
+  "license": "MIT"
+}
