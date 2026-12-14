@@ -47,14 +47,14 @@
 ### 方式二：Windows PowerShell 一行命令安装
 
 ```powershell
-irm https://raw.githubusercontent.com/INK-Q/agy-palace/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/koubiiii/agy-memo-brain/main/install.ps1 | iex
 ```
 
 ### 方式三：本地克隆安装
 
 ```powershell
-git clone https://github.com/INK-Q/agy-palace.git
-cd agy-palace
+git clone https://github.com/koubiiii/agy-memo-brain.git
+cd agy-memo-brain
 .\install.bat
 ```
 

@@ -47,14 +47,14 @@
 ### Option 2: Windows PowerShell One-Liner
 
 ```powershell
-irm https://raw.githubusercontent.com/INK-Q/agy-palace/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/koubiiii/agy-memo-brain/main/install.ps1 | iex
 ```
 
 ### Option 3: Git Clone
 
 ```powershell
-git clone https://github.com/INK-Q/agy-palace.git
-cd agy-palace
+git clone https://github.com/koubiiii/agy-memo-brain.git
+cd agy-memo-brain
 .\install.bat
 ```
 

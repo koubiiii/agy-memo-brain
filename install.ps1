@@ -1,11 +1,11 @@
-﻿# agy-palace v2.0 One-Command Installer for Windows PowerShell (5.1 & 7+)
+# agy-palace v2.0 One-Command Installer for Windows PowerShell (5.1 & 7+)
 # Local usage:
 #   .\install.ps1
 #   .\install.ps1 doctor
 #   .\install.ps1 uninstall
 #   .\install.ps1 --project C:\path\to\workspace
 # Remote usage:
-#   irm https://raw.githubusercontent.com/INK-Q/agy-palace/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/koubiiii/agy-memo-brain/main/install.ps1 | iex
 
 $__palaceScriptPath = ""
 if ($null -ne $MyInvocation.MyCommand -and $null -ne $MyInvocation.MyCommand.PSObject.Properties["Path"]) {
@@ -31,7 +31,7 @@ $__palaceState = @{ ExitCode = 0 }
   )
 
   $ErrorActionPreference = "Stop"
-  $repoOwner = if ($env:AGY_PALACE_REPO) { $env:AGY_PALACE_REPO } else { "INK-Q/agy-palace" }
+  $repoOwner = if ($env:AGY_PALACE_REPO) { $env:AGY_PALACE_REPO } else { "koubiiii/agy-memo-brain" }
   $branch = if ($env:AGY_PALACE_BRANCH) { $env:AGY_PALACE_BRANCH } else { "main" }
 
   function Find-NodeBinary {
